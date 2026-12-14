@@ -29,8 +29,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt pytest
@@ -42,7 +42,7 @@ jobs:
       contents: read
       security-events: write   # upload SARIF to the Security tab
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0       # full history so a secret deleted later is still caught
 
@@ -57,7 +57,7 @@ jobs:
 
       - name: SAST (Semgrep)
         run: |
-          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/src" -w /src "$SEMGREP_IMAGE" \
+          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/src" -w /src "$SEMGREP_IMAGE" \
             semgrep scan --metrics=off --disable-version-check \
             --config .semgrep/rules.yml --config p/python --config p/flask --config p/dockerfile \
             --sarif --output results/semgrep.sarif
@@ -81,7 +81,7 @@ jobs:
 
       - name: Upload SARIF to code scanning
         if: always()
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: results
         continue-on-error: true   # code scanning needs a public repo or GitHub Advanced Security
