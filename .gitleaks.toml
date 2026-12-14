@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Intentional fake secrets in the PR demo fixture"
+paths = ['''examples/pr-demo/''']

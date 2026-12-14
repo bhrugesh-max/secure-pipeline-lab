@@ -1,0 +1,1 @@
+{"version":"2.1.0","runs":[{"tool":{"driver":{"name":"gitleaks","rules":[{"id":"aws-access-token"}]}},"results":[{"ruleId":"aws-access-token","message":{"text":"aws-access-token has detected secret for file app/bad_routes.py."},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"app/bad_routes.py"},"region":{"startLine":16}}}]}]}]}

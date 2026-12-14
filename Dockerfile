@@ -1,0 +1,21 @@
+# Slim base, non-root user, no build tools left in the final image.
+FROM python:3.12-slim AS base
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    INVENTORY_DB=/data/inventory.db
+
+RUN groupadd --system app && useradd --system --gid app --home /app app \
+    && mkdir -p /data && chown app:app /data
+
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY app/ ./
+USER app
+
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=3s CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health')"
+
+CMD ["gunicorn", "--bind", "0.0.0.0:8080", "--workers", "2", "app:app"]

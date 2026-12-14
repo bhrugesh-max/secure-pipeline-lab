@@ -1,0 +1,3 @@
+# Demo fixture is scanned only when copied into app/ (see README).
+examples/
+tests/

@@ -1,0 +1,43 @@
+# Custom rules for patterns this codebase cares about. They run alongside the
+# public rule packs. Each rule says why it matters and how to fix it.
+rules:
+  - id: sqlite-query-built-from-strings
+    languages: [python]
+    severity: ERROR
+    message: >-
+      SQL text built with string concatenation or formatting. If any part comes
+      from a request this is SQL injection. Use a parameterized query:
+      db.execute("... WHERE name = ?", (value,)).
+    metadata:
+      cwe: "CWE-89: SQL Injection"
+      security-severity: "8.8"
+    patterns:
+      - pattern-either:
+          - pattern: $DB.execute($A + $B, ...)
+          - pattern: $DB.execute(f"...", ...)
+          - pattern: $DB.execute("..." % $X, ...)
+          - pattern: $DB.execute("...".format(...), ...)
+
+  - id: subprocess-shell-true-with-input
+    languages: [python]
+    severity: ERROR
+    message: >-
+      subprocess called with shell=True on a built string. Request input here is
+      command injection. Pass a list of arguments and drop shell=True.
+    metadata:
+      cwe: "CWE-78: OS Command Injection"
+      security-severity: "9.1"
+    pattern-either:
+      - pattern: subprocess.$F($A + $B, ..., shell=True, ...)
+      - pattern: subprocess.$F(f"...", ..., shell=True, ...)
+
+  - id: flask-debug-enabled
+    languages: [python]
+    severity: WARNING
+    message: >-
+      Flask debug mode exposes an interactive debugger that can run code. Keep
+      debug=False outside local development.
+    metadata:
+      cwe: "CWE-489: Active Debug Code"
+      security-severity: "5.0"
+    pattern: $APP.run(..., debug=True, ...)

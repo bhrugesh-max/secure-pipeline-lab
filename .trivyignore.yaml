@@ -1,0 +1,11 @@
+# Accepted risks. Every entry needs a reason and an expiry date, so exceptions
+# get re-reviewed instead of living forever. Trivy stops honoring an entry
+# after its expired_at date and the finding fails the gate again.
+#
+# Example entry (copy, then fill in a real ID):
+# vulnerabilities:
+#   - id: CVE-0000-00000
+#     statement: "Not reachable: the vulnerable function is in a code path we never call. Ticket SEC-12."
+#     expired_at: 2027-03-31
+misconfigurations: []
+vulnerabilities: []
