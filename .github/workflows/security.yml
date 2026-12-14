@@ -72,8 +72,16 @@ jobs:
       - name: Build image
         run: docker build -t secure-pipeline-lab:${{ github.sha }} .
 
-      - name: DEBUG find setuptools copies
-        run: docker run --rm --entrypoint sh secure-pipeline-lab:${{ github.sha }} -c "pip list 2>/dev/null | grep -i setuptools; find / -iname 'setuptools*' -not -path '/proc/*' 2>/dev/null"
+      - name: DEBUG where is setuptools reported
+        run: |
+          for mode in fs image; do
+            if [ "$mode" = fs ]; then tgt=.; extra="--skip-dirs examples"; else tgt=secure-pipeline-lab:${{ github.sha }}; extra=""; fi
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD:/src" -w /src "$TRIVY_IMAGE" \
+              $mode $extra --scanners vuln --list-all-pkgs --format json --output /src/dbg-$mode.json $tgt >/dev/null 2>&1 || true
+            echo "== trivy $mode =="
+            jq -r '.Results[]? | .Target as $t | (.Packages // [])[] | select(.Name=="setuptools") | "\($t) \(.Version) \(.FilePath // .PkgPath // "-")"' dbg-$mode.json || true
+          done
+          rm -f dbg-*.json
 
       - name: Container image (Trivy image)
         run: |
