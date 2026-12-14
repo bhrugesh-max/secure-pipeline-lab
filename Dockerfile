@@ -18,7 +18,10 @@ RUN groupadd --system app && useradd --system --gid app --home /app app \
 
 WORKDIR /app
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# Remove pip once dependencies are in: the app never uses it at runtime, and pip
+# bundles its own old copy of setuptools code that image scanners flag.
+RUN pip install --no-cache-dir -r requirements.txt \
+    && python -m pip uninstall -y pip
 
 COPY app/ ./
 USER app
