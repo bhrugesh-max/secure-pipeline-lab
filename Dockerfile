@@ -6,11 +6,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     INVENTORY_DB=/data/inventory.db
 
 # Apply OS security updates the base image hasn't picked up yet, and update pip
-# itself. Without this the image scan fails on fixable glibc/OpenSSL/zstd/pip CVEs.
+# itself. Without this the image scan fails on fixable glibc/OpenSSL/zstd/pip/setuptools CVEs.
 RUN apt-get update \
     && apt-get upgrade -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* \
-    && pip install --no-cache-dir --upgrade pip
+    && pip install --no-cache-dir --upgrade pip "setuptools>=78.1.1"
 
 RUN groupadd --system app && useradd --system --gid app --home /app app \
     && mkdir -p /data && chown app:app /data
