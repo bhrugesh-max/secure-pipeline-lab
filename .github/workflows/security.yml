@@ -72,6 +72,9 @@ jobs:
       - name: Build image
         run: docker build -t secure-pipeline-lab:${{ github.sha }} .
 
+      - name: DEBUG find setuptools copies
+        run: docker run --rm --entrypoint sh secure-pipeline-lab:${{ github.sha }} -c "pip list 2>/dev/null | grep -i setuptools; find / -iname 'setuptools*' -not -path '/proc/*' 2>/dev/null"
+
       - name: Container image (Trivy image)
         run: |
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD:/src" -w /src "$TRIVY_IMAGE" \
